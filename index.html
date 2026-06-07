@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Vocabulaire — CPGE Anglais</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f5f2eb;--bg2:#edeae0;--ink:#1a1814;--ink2:#4a4640;--ink3:#8a8480;--accent:#c8411a;--accent2:#e8631e;--gold:#b8890a;--green:#2a7a4a;--blue:#1a4a8a;--purple:#6a3a8a;--teal:#1a7a6a;--orange:#c87010;--card:#faf8f4;--border:#d8d4ca}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.65}
+  .topbar{background:var(--ink);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+  .topbar .logo{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--accent2)}
+  .topbar .score-display{font-size:.82rem;color:#c8c4bc;display:flex;align-items:center;gap:1rem}
+  .topbar .score-display strong{color:var(--accent2)}
+
+  .hero{background:var(--ink);color:#f5f2eb;padding:2.5rem 2rem 2rem;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(200,65,26,.04) 40px,rgba(200,65,26,.04) 41px)}
+  .hero h1{font-family:'DM Serif Display',serif;font-size:clamp(1.6rem,4vw,2.6rem);position:relative}
+  .hero h1 em{font-style:italic;color:var(--accent2)}
+  .hero .tag{display:inline-block;background:var(--accent);color:#fff;font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .65rem;border-radius:2px;margin-bottom:.7rem;position:relative}
+  .hero .sub{color:#a8a49c;font-size:.88rem;margin:.5rem auto 0;max-width:560px;position:relative}
+
+  .container{max-width:720px;margin:0 auto;padding:2rem 1.5rem 4rem}
+
+  /* CONTROLS */
+  .controls{display:flex;gap:.6rem;margin-bottom:2rem;flex-wrap:wrap;align-items:center}
+  .ctrl-btn{padding:.45rem 1rem;border:2px solid var(--border);background:var(--card);border-radius:4px;font-size:.78rem;font-weight:700;cursor:pointer;color:var(--ink2);transition:all .18s}
+  .ctrl-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .ctrl-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ctrl-sep{color:var(--border);font-size:1.2rem}
+  .filter-label{font-size:.75rem;font-weight:600;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+  .theme-filters{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem}
+  .theme-btn{padding:.32rem .75rem;border:1px solid var(--border);background:var(--card);border-radius:3px;font-size:.72rem;font-weight:600;cursor:pointer;color:var(--ink3);transition:all .15s}
+  .theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .theme-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+  /* PROGRESS */
+  .quiz-progress{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:.7rem 1rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:.8rem;font-size:.82rem;color:var(--ink2)}
+  .qp-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+  .qp-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .4s}
+  .qp-label{font-weight:700;color:var(--accent);white-space:nowrap}
+
+  /* CARD */
+  .quiz-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:1.2rem;min-height:200px;display:flex;flex-direction:column}
+  .qc-header{background:var(--ink);padding:.7rem 1.2rem;display:flex;align-items:center;justify-content:space-between}
+  .qc-theme{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
+  .qc-dir{font-size:.67rem;color:#a8a49c;letter-spacing:.06em}
+  .qc-body{flex:1;padding:1.8rem 1.5rem 1.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .qc-word{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--ink);margin-bottom:.4rem}
+  .qc-example{font-size:.82rem;color:var(--ink3);font-style:italic;max-width:520px;margin-top:.3rem;line-height:1.6}
+
+  /* OPTIONS */
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:1rem}
+  .opt-btn{padding:.65rem 1rem;border:2px solid var(--border);background:var(--bg);border-radius:6px;font-size:.86rem;cursor:pointer;color:var(--ink2);transition:all .18s;text-align:left;line-height:1.4}
+  .opt-btn:hover{border-color:var(--blue);background:#eef4ff;color:var(--blue)}
+  .opt-btn.correct{border-color:var(--green);background:#f0fff4;color:var(--green);font-weight:700}
+  .opt-btn.incorrect{border-color:#c0392b;background:#fff5f5;color:#c0392b}
+  .opt-btn:disabled{cursor:default}
+
+  /* FEEDBACK */
+  .card-feedback{padding:.7rem 1.2rem;font-size:.84rem;font-weight:600;text-align:center;display:none}
+  .card-feedback.ok{background:#f0fff8;color:var(--green);border-top:1px solid #c0e8d0}
+  .card-feedback.ko{background:#fff5f5;color:#c0392b;border-top:1px solid #f0c0c0}
+  .card-feedback.show{display:block}
+
+  /* RESULT */
+  .result-screen{display:none;text-align:center;padding:3rem 1.5rem}
+  .result-screen.show{display:block}
+  .result-num{font-family:'DM Serif Display',serif;font-size:4rem;color:var(--accent);line-height:1}
+  .result-sub{font-size:1rem;color:var(--ink2);margin-top:.3rem}
+  .result-msg{font-size:1.1rem;font-weight:700;margin:1rem 0 2rem}
+  .result-stars{font-size:2rem;margin-bottom:.5rem}
+
+  /* NEXT BTN */
+  .next-btn{display:none;width:100%;padding:.7rem;background:var(--accent);color:#fff;border:none;border-radius:6px;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:.8rem;transition:background .18s}
+  .next-btn:hover{background:var(--accent2)}
+  .next-btn.show{display:block}
+
+  .btn{display:inline-flex;align-items:center;gap:.32rem;padding:.5rem 1.2rem;border-radius:4px;font-size:.82rem;font-weight:700;cursor:pointer;border:none;transition:all .18s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent2)}
+  .btn-ghost{background:var(--card);border:2px solid var(--border);color:var(--ink2)}
+  .btn-ghost:hover{border-color:var(--ink2);color:var(--ink)}
+  .btn-group{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+
+  @media(max-width:500px){.options-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">CPGE — Quiz Vocabulaire</div>
+  <div class="score-display">
+    Score : <strong id="live-score">0</strong> / <strong id="live-total">0</strong>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="tag">Quiz global — tous thèmes</div>
+  <h1>Quiz <em>Vocabulaire</em></h1>
+  <p class="sub">~200 mots · 8 thèmes · deux sens · pas de chrono · navigation libre</p>
+</div>
+
+<div class="container">
+
+  <div class="controls">
+    <span class="filter-label">Sens :</span>
+    <button class="ctrl-btn active" id="btn-en-fr" onclick="setDir('en-fr',this)">EN → FR</button>
+    <button class="ctrl-btn" id="btn-fr-en" onclick="setDir('fr-en',this)">FR → EN</button>
+    <button class="ctrl-btn" id="btn-both" onclick="setDir('both',this)">Mélangé</button>
+    <span class="ctrl-sep">|</span>
+    <button class="ctrl-btn" onclick="startQuiz()">🔀 Nouveau quiz</button>
+  </div>
+
+  <div style="margin-bottom:.5rem"><span class="filter-label">Thèmes :</span></div>
+  <div class="theme-filters" id="theme-filters"></div>
+
+  <div class="quiz-progress" id="quiz-progress" style="display:none">
+    <div class="qp-track"><div class="qp-fill" id="qp-fill"></div></div>
+    <span class="qp-label" id="qp-label">0/0</span>
+  </div>
+
+  <div id="quiz-area">
+    <div style="text-align:center;padding:3rem 1rem;color:var(--ink3)">
+      <div style="font-size:2rem;margin-bottom:.8rem">📚</div>
+      <div style="font-size:1rem;margin-bottom:1.5rem">Sélectionne tes thèmes et lance le quiz</div>
+      <button class="btn btn-primary" onclick="startQuiz()">Commencer le quiz</button>
+    </div>
+  </div>
+
+  <div class="result-screen" id="result-screen">
+    <div class="result-stars" id="result-stars"></div>
+    <div class="result-num" id="result-num"></div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="startQuiz()">🔀 Recommencer</button>
+      <button class="btn btn-ghost" onclick="setDir('fr-en',document.getElementById('btn-fr-en'));startQuiz()">Essayer FR → EN</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ALL_VOCAB = {
+  pol:["Politique & société",[
+    ["governance","gouvernance","Effective governance requires both transparency and accountability."],
+    ["accountability","responsabilité des élus","Politicians must be held accountable for their decisions."],
+    ["sovereignty","souveraineté","Brexit was partly driven by concerns over national sovereignty."],
+    ["polarisation","polarisation politique","Political polarisation has deepened in most Western democracies."],
+    ["populism","populisme","Populism thrives on distrust of established institutions."],
+    ["constituency","circonscription / électorat","She represents a rural constituency in the north."],
+    ["bipartisan","bipartisan","The bill received bipartisan support in Congress."],
+    ["lobbying","lobbying","Corporate lobbying has a significant influence on legislation."],
+    ["civil liberties","libertés civiles","Emergency measures were criticised for curtailing civil liberties."],
+    ["the rule of law","l'État de droit","The rule of law is the foundation of any democratic society."],
+    ["whistleblower","lanceur d'alerte","The whistleblower revealed widespread corruption within the administration."],
+    ["checks and balances","séparation des pouvoirs","Checks and balances prevent any single branch from gaining too much power."],
+    ["incumbent","sortant / en exercice","The incumbent president faces a tough re-election campaign."],
+    ["mandate","mandat / légitimité","The government claims a mandate for its reform programme."],
+    ["coalition","coalition","Forming a coalition proved difficult after the election."],
+    ["propaganda","propagande","State propaganda was used to control public opinion."],
+    ["veto","veto","The president threatened to veto the healthcare bill."],
+    ["amendment","amendement","The amendment was passed by a narrow majority."],
+    ["dissent","dissidence / désaccord","Dissent within the party led to a leadership challenge."],
+    ["electoral fraud","fraude électorale","Allegations of electoral fraud undermined public trust."],
+  ]],
+  eco:["Économie & mondialisation",[
+    ["austerity","austérité","Years of austerity measures led to significant cuts in public services."],
+    ["inflation","inflation","Rising inflation eroded purchasing power across the eurozone."],
+    ["recession","récession","The economy entered recession for the first time in a decade."],
+    ["globalisation","mondialisation","Globalisation has accelerated the movement of capital and labour."],
+    ["outsourcing","externalisation / délocalisation","Outsourcing manufacturing to lower-wage countries reduced costs."],
+    ["tax haven","paradis fiscal","Several multinationals are accused of using tax havens."],
+    ["deregulation","dérégulation","Deregulation of the financial sector contributed to the 2008 crisis."],
+    ["supply chain","chaîne d'approvisionnement","The pandemic disrupted global supply chains severely."],
+    ["minimum wage","salaire minimum","Raising the minimum wage is a central demand of trade unions."],
+    ["income inequality","inégalités de revenus","Income inequality has widened significantly over the past three decades."],
+    ["the gig economy","économie à la tâche","Workers in the gig economy lack basic employment protections."],
+    ["tariff","droit de douane","The US imposed new tariffs on Chinese goods."],
+    ["subsidy","subvention","Agricultural subsidies remain a contentious issue in trade negotiations."],
+    ["bailout","renflouement / plan de sauvetage","The government approved a bailout for the banking sector."],
+    ["venture capital","capital-risque","Silicon Valley's growth was fuelled by venture capital investment."],
+    ["fiscal policy","politique budgétaire","The government's fiscal policy prioritises deficit reduction."],
+    ["monetary policy","politique monétaire","The central bank tightened monetary policy to curb inflation."],
+    ["trade deficit","déficit commercial","The trade deficit widened as imports outpaced exports."],
+    ["productivity","productivité","Productivity gains from automation have not been evenly distributed."],
+    ["GDP","PIB (produit intérieur brut)","GDP growth slowed to 1.2% last year."],
+  ]],
+  env:["Environnement & développement durable",[
+    ["climate change","changement climatique","Climate change is driving more frequent and severe weather events."],
+    ["carbon footprint","empreinte carbone","The aviation industry has one of the highest carbon footprints."],
+    ["greenhouse gas","gaz à effet de serre","Methane is a potent greenhouse gas emitted by livestock."],
+    ["renewable energy","énergie renouvelable","Investment in renewable energy has tripled over the past decade."],
+    ["fossil fuel","combustible fossile","Phasing out fossil fuels is central to the Paris Agreement."],
+    ["biodiversity","biodiversité","Deforestation is the leading cause of biodiversity loss."],
+    ["carbon neutral","neutre en carbone","The company pledged to become carbon neutral by 2030."],
+    ["net zero","zéro émission nette","Achieving net zero requires both emission cuts and carbon capture."],
+    ["deforestation","déforestation","Deforestation in the Amazon has accelerated despite international pressure."],
+    ["sustainability","durabilité / développement durable","Sustainability must be integrated into all economic decision-making."],
+    ["greenwashing","écoblanchiment","Critics accuse the company of greenwashing its environmental record."],
+    ["permafrost","pergélisol","Melting permafrost releases vast amounts of stored methane."],
+    ["sea level rise","montée des eaux","Sea level rise threatens low-lying island nations with disappearance."],
+    ["heatwave","vague de chaleur","The 2022 European heatwave broke temperature records."],
+    ["the circular economy","économie circulaire","The circular economy seeks to eliminate waste through design."],
+    ["energy transition","transition énergétique","The energy transition requires massive public and private investment."],
+    ["drought","sécheresse","Prolonged drought has devastated agricultural output in East Africa."],
+    ["ecosystem","écosystème","Coral reef ecosystems are under severe threat from ocean warming."],
+    ["environmental justice","justice environnementale","Environmental justice activists argue that pollution disproportionately affects poor communities."],
+    ["emissions trading","marché carbone","Emissions trading schemes put a price on carbon pollution."],
+  ]],
+  med:["Médias, réseaux sociaux, désinformation",[
+    ["disinformation","désinformation (délibérée)","State-sponsored disinformation campaigns have undermined democratic elections."],
+    ["misinformation","mésinformation (non intentionnelle)","Misinformation about vaccines spread rapidly on social media."],
+    ["echo chamber","chambre d'écho","Social media algorithms create echo chambers that reinforce existing beliefs."],
+    ["filter bubble","bulle de filtre","Filter bubbles prevent users from encountering opposing viewpoints."],
+    ["algorithm","algorithme","Recommendation algorithms prioritise engagement over accuracy."],
+    ["fake news","fausses informations","The term 'fake news' has been weaponised to discredit legitimate journalism."],
+    ["media literacy","éducation aux médias","Media literacy is essential for navigating today's information landscape."],
+    ["freedom of the press","liberté de la presse","Freedom of the press is under attack in many countries."],
+    ["surveillance capitalism","capitalisme de surveillance","Surveillance capitalism profits from the collection of personal data."],
+    ["deepfake","hypertrucage / deepfake","Deepfake technology poses new threats to electoral integrity."],
+    ["trolling","harcèlement en ligne","Trolling has made online spaces increasingly hostile for public figures."],
+    ["data privacy","confidentialité des données","The GDPR introduced stronger data privacy protections in Europe."],
+    ["hate speech","discours de haine","Platforms struggle to moderate hate speech without censoring free expression."],
+    ["censorship","censure","Authoritarian governments use censorship to suppress political dissent."],
+    ["the fourth estate","le quatrième pouvoir","A free press, often called the fourth estate, is essential to democracy."],
+    ["investigative journalism","journalisme d'investigation","Investigative journalism exposed the scale of offshore tax avoidance."],
+    ["citizen journalism","journalisme citoyen","Citizen journalism played a crucial role during the Arab Spring."],
+    ["clickbait","appât à clics","Clickbait headlines distort public understanding of complex issues."],
+    ["net neutrality","neutralité du net","Net neutrality ensures that internet providers treat all data equally."],
+    ["viral","viral (qui se propage rapidement)","The video went viral within hours, reaching fifty million views."],
+  ]],
+  sci:["Science, technologie & éthique",[
+    ["artificial intelligence","intelligence artificielle","Artificial intelligence is transforming diagnostics in healthcare."],
+    ["machine learning","apprentissage automatique","Machine learning enables systems to improve through experience."],
+    ["big data","mégadonnées","Big data analytics allow companies to predict consumer behaviour."],
+    ["biotechnology","biotechnologie","Biotechnology offers new treatments for previously incurable diseases."],
+    ["genetic engineering","génie génétique","Genetic engineering raises profound ethical questions about human identity."],
+    ["CRISPR","CRISPR — édition génomique","CRISPR technology allows scientists to edit DNA with unprecedented precision."],
+    ["automation","automatisation","Automation is reshaping the manufacturing sector at unprecedented speed."],
+    ["cybersecurity","cybersécurité","Cybersecurity threats have grown more sophisticated and frequent."],
+    ["quantum computing","informatique quantique","Quantum computing could render current encryption methods obsolete."],
+    ["the digital divide","fracture numérique","The digital divide risks creating a two-tier society."],
+    ["peer review","évaluation par les pairs","Scientific findings must undergo peer review before publication."],
+    ["patent","brevet","Pharmaceutical companies hold patents that prevent generic drug production."],
+    ["disruption","disruption / bouleversement","Digital disruption has transformed the retail, media and transport sectors."],
+    ["surveillance","surveillance de masse","Mass surveillance programmes raise fundamental civil liberties concerns."],
+    ["autonomous vehicle","véhicule autonome","Autonomous vehicles could reduce road accidents caused by human error."],
+    ["transhumanism","transhumanisme","Transhumanism raises profound questions about what it means to be human."],
+    ["innovation","innovation","Innovation in clean energy is essential to meeting climate targets."],
+    ["data sovereignty","souveraineté numérique","Data sovereignty is an increasingly contested issue in international relations."],
+    ["ethics committee","comité d'éthique","An ethics committee must approve all research involving human subjects."],
+    ["open source","open source / code ouvert","Open source software allows developers to collaborate and share code freely."],
+  ]],
+  jus:["Justice sociale, droits civiques & inégalités",[
+    ["inequality","inégalité","Economic inequality has widened sharply over the past four decades."],
+    ["discrimination","discrimination","Racial discrimination in hiring remains widespread despite legislation."],
+    ["systemic racism","racisme systémique","Systemic racism refers to racism embedded in institutions, not just individuals."],
+    ["affirmative action","discrimination positive","The Supreme Court struck down affirmative action in university admissions."],
+    ["gender pay gap","écart salarial hommes-femmes","The gender pay gap persists across most sectors of the economy."],
+    ["intersectionality","intersectionnalité","Intersectionality analyses how overlapping identities shape experiences of discrimination."],
+    ["social mobility","mobilité sociale","Social mobility has declined in many developed countries over recent decades."],
+    ["marginalised communities","communautés marginalisées","Marginalised communities are disproportionately affected by environmental pollution."],
+    ["hate crime","crime de haine","Reports of hate crimes rose by 26% following the referendum result."],
+    ["reparations","réparations (esclavage)","The debate over reparations for slavery remains deeply divisive."],
+    ["the welfare state","l'État-providence","The welfare state provides a safety net for the most vulnerable citizens."],
+    ["universal basic income","revenu universel de base","Proponents of universal basic income argue it could eradicate poverty."],
+    ["incarceration","incarcération","The United States has the world's highest rate of incarceration."],
+    ["housing crisis","crise du logement","The housing crisis has made homeownership unattainable for most young people."],
+    ["food insecurity","insécurité alimentaire","Food insecurity affects millions of households in advanced economies."],
+    ["trade union","syndicat","Trade union membership has declined significantly since the 1980s."],
+    ["decolonisation","décolonisation","Decolonisation has reshaped global politics since the mid-20th century."],
+    ["representation","représentation","Representation of women and minorities in parliament remains inadequate."],
+    ["equity","équité","Equity, unlike equality, accounts for different starting points and needs."],
+    ["privilege","privilège (social)","White privilege refers to societal advantages that white people have over others."],
+  ]],
+  geo:["Géopolitique & relations internationales",[
+    ["geopolitics","géopolitique","The war in Ukraine has reshaped the geopolitics of Europe."],
+    ["multilateralism","multilatéralisme","The retreat from multilateralism has weakened international institutions."],
+    ["sanctions","sanctions internationales","Western sanctions have targeted Russia's financial and energy sectors."],
+    ["diplomacy","diplomatie","Shuttle diplomacy helped broker the ceasefire agreement."],
+    ["deterrence","dissuasion","Nuclear deterrence remains the cornerstone of great power relations."],
+    ["a proxy war","guerre par procuration","The conflict has evolved into a proxy war between major powers."],
+    ["soft power","puissance douce / soft power","China's soft power strategy relies on cultural and economic influence."],
+    ["hard power","puissance dure / hard power","Hard power — military force — remains central to American foreign policy."],
+    ["international law","droit international","Russia's invasion was widely condemned as a violation of international law."],
+    ["a humanitarian crisis","crise humanitaire","The humanitarian crisis in Gaza has prompted international condemnation."],
+    ["a ceasefire","cessez-le-feu","A fragile ceasefire was brokered by the United Nations."],
+    ["hegemony","hégémonie","American hegemony has been increasingly challenged by China and Russia."],
+    ["an embargo","embargo","The oil embargo had severe consequences for the global economy."],
+    ["espionage","espionnage","Allegations of espionage have strained relations between the two countries."],
+    ["a territorial dispute","conflit territorial","The territorial dispute over the islands has persisted for decades."],
+    ["non-aligned","non-aligné","Many Global South nations adopted a non-aligned stance on the Ukraine war."],
+    ["an alliance","alliance","The alliance between the US and its Pacific partners is being strengthened."],
+    ["peacekeeping","maintien de la paix","UN peacekeeping missions have been deployed in over 70 countries."],
+    ["an arms race","course aux armements","A new arms race in hypersonic weapons is underway."],
+    ["a refugee crisis","crise des réfugiés","The refugee crisis has exposed deep divisions within the European Union."],
+  ]],
+  cul:["Culture, identité & diversité",[
+    ["cultural identity","identité culturelle","Globalisation has both enriched and threatened cultural identities worldwide."],
+    ["multiculturalism","multiculturalisme","Multiculturalism remains a contested concept in European political debate."],
+    ["diaspora","diaspora","The Irish diaspora has maintained strong cultural ties with the homeland."],
+    ["cultural appropriation","appropriation culturelle","The debate over cultural appropriation raises questions about ownership of culture."],
+    ["indigenous","autochtone / indigène","Indigenous communities are disproportionately affected by land dispossession."],
+    ["postcolonial","postcolonial","Postcolonial theory examines the lasting cultural impacts of colonialism."],
+    ["assimilation","assimilation","Some argue that assimilation erases minority cultures and identities."],
+    ["integration","intégration","Successful integration requires effort from both host societies and newcomers."],
+    ["stereotype","stéréotype","Stereotypes in media representation reinforce harmful misconceptions."],
+    ["the literary canon","le canon littéraire","The literary canon has been criticised for excluding non-Western voices."],
+    ["soft power","influence culturelle / soft power","Hollywood has long served as an instrument of American soft power."],
+    ["diversity","diversité","Diversity in creative industries remains limited despite public commitments."],
+    ["representation","représentation","On-screen representation matters for how communities see themselves."],
+    ["bilingualism","bilinguisme","Bilingualism offers cognitive and professional advantages."],
+    ["lingua franca","langue véhiculaire","English has become the de facto lingua franca of global business."],
+    ["secular","laïc / séculier","France's secular tradition is enshrined in the principle of laïcité."],
+    ["cultural relativism","relativisme culturel","Cultural relativism argues that practices should be judged within their own context."],
+    ["nostalgia","nostalgie","Nostalgia for a mythologised past is a common feature of populist rhetoric."],
+    ["cosmopolitan","cosmopolite","Cosmopolitan cities attract talent from around the world."],
+    ["taboo","tabou","Some topics remain taboo in public discourse despite their social importance."],
+  ]]
+};
+
+const THEME_KEYS=Object.keys(ALL_VOCAB);
+const THEME_LABELS={pol:"Politique",eco:"Économie",env:"Environnement",med:"Médias",sci:"Science",jus:"Justice sociale",geo:"Géopolitique",cul:"Culture"};
+
+let direction='en-fr';
+let activeThemes=new Set(THEME_KEYS);
+let questions=[];
+let current=0;
+let score=0;
+let answered=false;
+
+// Build theme filters
+const tf=document.getElementById('theme-filters');
+THEME_KEYS.forEach(k=>{
+  const b=document.createElement('button');
+  b.className='theme-btn on';
+  b.id='tbtn-'+k;
+  b.textContent=THEME_LABELS[k];
+  b.onclick=()=>{
+    if(activeThemes.has(k)&&activeThemes.size<=1) return;
+    if(activeThemes.has(k)){activeThemes.delete(k);b.classList.remove('on')}
+    else{activeThemes.add(k);b.classList.add('on')}
+  };
+  tf.appendChild(b);
+});
+
+function setDir(d,btn){
+  direction=d;
+  document.querySelectorAll('.ctrl-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function buildQuestions(){
+  const pool=[];
+  THEME_KEYS.forEach(k=>{
+    if(!activeThemes.has(k)) return;
+    const [label,words]=ALL_VOCAB[k];
+    words.forEach(([en,fr,ex])=>{
+      if(direction==='en-fr'||direction==='both') pool.push({en,fr,ex,theme:label,dir:'en-fr'});
+      if(direction==='fr-en'||direction==='both') pool.push({en,fr,ex,theme:label,dir:'fr-en'});
+    });
+  });
+  // Shuffle
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  // Limit to 30
+  return pool.slice(0,30);
+}
+
+function getDistr(correct,dir,all){
+  // Get 3 wrong answers from pool
+  const wrong=all.filter(w=>w!==correct).sort(()=>Math.random()-.5).slice(0,3);
+  const opts=[correct,...wrong].sort(()=>Math.random()-.5);
+  return {opts, correctIdx: opts.indexOf(correct)};
+}
+
+function startQuiz(){
+  document.getElementById('result-screen').classList.remove('show');
+  questions=buildQuestions();
+  current=0; score=0;
+  document.getElementById('live-score').textContent='0';
+  document.getElementById('live-total').textContent='0';
+  document.getElementById('quiz-progress').style.display='flex';
+  renderQuestion();
+}
+
+function getPool(){
+  const pool=[];
+  THEME_KEYS.forEach(k=>{
+    const [,words]=ALL_VOCAB[k];
+    words.forEach(([en,fr])=>pool.push({en,fr}));
+  });
+  return pool;
+}
+
+function renderQuestion(){
+  if(current>=questions.length){showResult();return}
+  answered=false;
+  const q=questions[current];
+  const dir=q.dir;
+  const displayWord=dir==='en-fr'?q.en:q.fr;
+  const correctAnswer=dir==='en-fr'?q.fr:q.en;
+
+  // Build distractors from all words in same direction
+  const pool=getPool();
+  const wrongPool=pool.map(w=>dir==='en-fr'?w.fr:w.en).filter(w=>w!==correctAnswer);
+  const shuffled=wrongPool.sort(()=>Math.random()-.5).slice(0,3);
+  const opts=[correctAnswer,...shuffled].sort(()=>Math.random()-.5);
+  const correctIdx=opts.indexOf(correctAnswer);
+
+  // Progress
+  const pct=Math.round(current/questions.length*100);
+  document.getElementById('qp-fill').style.width=pct+'%';
+  document.getElementById('qp-label').textContent=`${current+1}/${questions.length}`;
+
+  document.getElementById('quiz-area').innerHTML=`
+    <div class="quiz-card">
+      <div class="qc-header">
+        <span class="qc-theme">${q.theme}</span>
+        <span class="qc-dir">${dir==='en-fr'?'EN → FR':'FR → EN'}</span>
+      </div>
+      <div class="qc-body">
+        <div class="qc-word">${displayWord}</div>
+        ${dir==='en-fr'?`<div class="qc-example">${q.ex}</div>`:''}
+        <div class="options-grid" id="opts">
+          ${opts.map((o,i)=>`<button class="opt-btn" id="opt-${i}" onclick="choose(${i},${correctIdx},'${correctAnswer.replace(/'/g,"\\'")}','${q.en.replace(/'/g,"\\'")}','${q.fr.replace(/'/g,"\\'")}')">${o}</button>`).join('')}
+        </div>
+      </div>
+      <div class="card-feedback" id="card-fb"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">Suivant →</button>
+  `;
+}
+
+function choose(idx, correctIdx, correctAnswer, en, fr){
+  if(answered) return;
+  answered=true;
+  const allOpts=document.querySelectorAll('.opt-btn');
+  allOpts.forEach(b=>b.disabled=true);
+
+  const fb=document.getElementById('card-fb');
+  if(idx===correctIdx){
+    document.getElementById('opt-'+idx).classList.add('correct');
+    fb.className='card-feedback ok show';
+    fb.textContent='✓ Correct !';
+    score++;
+    document.getElementById('live-score').textContent=score;
+  } else {
+    document.getElementById('opt-'+idx).classList.add('incorrect');
+    document.getElementById('opt-'+correctIdx).classList.add('correct');
+    fb.className='card-feedback ko show';
+    fb.textContent=`✗ Réponse correcte : ${correctAnswer}`;
+  }
+  document.getElementById('live-total').textContent=current+1;
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQ(){current++;renderQuestion();}
+
+function showResult(){
+  document.getElementById('quiz-area').innerHTML='';
+  document.getElementById('quiz-progress').style.display='none';
+  const pct=Math.round(score/questions.length*100);
+  const stars=pct>=80?'⭐⭐⭐':pct>=60?'⭐⭐':'⭐';
+  const msg=pct>=80?'Excellent ! Tu maîtrises bien ce vocabulaire.':pct>=60?'Pas mal ! Relis les mots ratés et recommence.':'Continue à pratiquer — ça vient avec la répétition.';
+  document.getElementById('result-stars').textContent=stars;
+  document.getElementById('result-num').textContent=`${score}/${questions.length}`;
+  document.getElementById('result-sub').textContent=`${pct}% de bonnes réponses`;
+  document.getElementById('result-msg').textContent=msg;
+  document.getElementById('result-screen').classList.add('show');
+}
+</script>
+</body>
+</html>
